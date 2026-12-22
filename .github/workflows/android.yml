@@ -34,7 +34,25 @@ jobs:
 
       - name: Extract project
         run: unzip -q JARVIS-Bawandar-Edition-Updated.zip -d project
-
+      - name: Fix Java Kotlin versions
+        working-directory: project/JARVIS-Bawandar-Edition
+        run: |
+          python3 - <<'PY'
+          p = "app/build.gradle.kts"
+          s = open(p).read()
+          s = s.replace(
+              '    buildFeatures { compose = true }',
+              '''    compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+              buildFeatures { compose = true }'''
+          )
+          open(p, "w").write(s)
+          PY
       - name: Build APK
         working-directory: project/JARVIS-Bawandar-Edition
         run: gradle assembleDebug
